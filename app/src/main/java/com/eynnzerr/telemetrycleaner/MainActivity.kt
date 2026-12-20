@@ -54,7 +54,7 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 /** The repository used for project links and on-demand release checks. */
-private const val GITHUB_REPOSITORY = "Eynnzerr/TelemetryCleaner"
+private const val GITHUB_REPOSITORY = "ahdsx/mi-preinstall-cleaner"
 
 /** The project's homepage on GitHub. */
 private const val GITHUB_PROJECT_URL = "https://github.com/$GITHUB_REPOSITORY"

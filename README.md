@@ -139,6 +139,7 @@
 
 ## 下载与版本
 
+- v2.1：包名 `com.xiaomi.cleaner`，versionName 2.1 / versionCode 21，minSdk 28，targetSdk 37，APK 6,639,163 字节，debug 签名（与 v2.0 同签名，可直接覆盖升级），SHA-256 `987cc111d026511afec2c5227c7c86bf4b770012c82d5550c690722ef558aa6d`。设置页项目主页与检查更新已指向本仓库。
 - v2.0：包名 `com.xiaomi.cleaner`，versionName 2.0 / versionCode 20，minSdk 28，targetSdk 37，APK 6,738,037 字节，debug 签名，SHA-256 `70422ebf543b83001365c47ec8fc3891ed94860cf8d706f7e9c1bcf74a4840cb`。
 - 对比原版 TelemetryCleaner v1.7（6,668,182 字节）：略大 69,855 字节，为新增 75 项清单与中文说明的正常增量。
 - 真机验证状态：构建与签名已验证；请先卸一项🟢试，确认后再批量。欢迎在 Issues 反馈机型、系统版本与实测结果。
