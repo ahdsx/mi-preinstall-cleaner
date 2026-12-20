@@ -39,6 +39,7 @@ data class PackageEntry(
     val displayName: String,
     val carriers: Set<Carrier>,
     @param:StringRes val purpose: Int? = null,
+    val purposeText: String? = null,
 )
 
 /** Matches Android package identifiers with at least two dot-separated segments. */

@@ -1,5 +1,9 @@
 package com.eynnzerr.telemetrycleaner.data
 
+import android.os.Build
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.eynnzerr.telemetrycleaner.R
 
 /**
@@ -9,9 +13,15 @@ import com.eynnzerr.telemetrycleaner.R
  */
 internal enum class PackageFamily { SAFE, OPTIONAL, DANGER }
 
+/** Supported device vendors; catalogue switches automatically by manufacturer, manual override in UI. */
+internal enum class Vendor(val label: String) {
+    XIAOMI("小米/Redmi"), OPPO("OPPO/一加/realme"), VIVO("vivo/iQOO"),
+    HUAWEI("华为"), HONOR("荣耀"), SAMSUNG("三星"), MEIZU("魅族"), NUBIA("努比亚/红魔"),
+}
+
 /** Exact component identities for scans, grouped by removal risk. */
 internal object PackageDirectory {
-    val groups: Map<PackageFamily, List<PackageEntry>> = mapOf(
+    private val xiaomiGroups: Map<PackageFamily, List<PackageEntry>> = mapOf(
         PackageFamily.SAFE to listOf(
             PackageEntry("com.miui.analytics", "小米广告分析", emptySet(), R.string.purpose_xiaomi_0),
             PackageEntry("com.miui.systemAdSolution", "系统广告服务", emptySet(), R.string.purpose_xiaomi_1),
@@ -95,26 +105,45 @@ internal object PackageDirectory {
         ),
     )
 
-    val variants = groups.values.flatten().associateBy(PackageEntry::packageName)
+    /** Auto-detected vendor from Build fields; user can override manually. */
+    val detectedVendor: Vendor = detectVendor()
+    var vendor: Vendor by mutableStateOf(detectedVendor)
+    val deviceLabel: String get() = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
 
-    /** Packages that must never be uninstalled or disabled from this app (no uninstall button). */
-    val dangerous: Set<String> = setOf(
-        "com.miui.securitycenter",
-        "com.lbe.security.miui",
-        "com.miui.guardprovider",
-        "com.miui.securityadd",
-        "com.miui.cleanmaster",
-        "com.miui.packageinstaller",
-        "com.miui.powerkeeper",
-        "com.xiaomi.xmsf",
-        "com.xiaomi.finddevice",
-        "com.miui.home",
-        "com.android.settings",
-        "com.xiaomi.metoknlp",
-        "com.xiaomi.location.fused",
-        "com.miui.miwallpaper",
-        "com.android.htmlviewer",
-    )
+    val groups: Map<PackageFamily, List<PackageEntry>>
+        get() = when (vendor) {
+            Vendor.XIAOMI -> xiaomiGroups
+            Vendor.OPPO -> VendorCatalogs.oppo
+            Vendor.VIVO -> VendorCatalogs.vivo
+            Vendor.HUAWEI -> VendorCatalogs.huawei
+            Vendor.HONOR -> VendorCatalogs.honor
+            Vendor.SAMSUNG -> VendorCatalogs.samsung
+            Vendor.MEIZU -> VendorCatalogs.meizu
+            Vendor.NUBIA -> VendorCatalogs.nubia
+        }
+
+    val variants get() = groups.values.flatten().associateBy(PackageEntry::packageName)
+
+    /** DANGER-group packages of every catalogue: never uninstallable, whichever vendor is selected. */
+    val dangerous: Set<String> = listOf(
+        xiaomiGroups, VendorCatalogs.oppo, VendorCatalogs.vivo, VendorCatalogs.huawei,
+        VendorCatalogs.honor, VendorCatalogs.samsung, VendorCatalogs.meizu, VendorCatalogs.nubia,
+    ).flatMap { it[PackageFamily.DANGER].orEmpty() }.map { it.packageName }.toSet()
 
     val protectedByRom = emptySet<String>()
+
+    private fun detectVendor(): Vendor {
+        val id = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
+        return when {
+            listOf("xiaomi", "redmi", "poco").any(id::contains) -> Vendor.XIAOMI
+            listOf("oppo", "oneplus", "realme", "oplus").any(id::contains) -> Vendor.OPPO
+            listOf("vivo", "iqoo").any(id::contains) -> Vendor.VIVO
+            "honor" in id -> Vendor.HONOR
+            "huawei" in id -> Vendor.HUAWEI
+            "samsung" in id -> Vendor.SAMSUNG
+            "meizu" in id -> Vendor.MEIZU
+            listOf("nubia", "redmagic", "zte").any(id::contains) -> Vendor.NUBIA
+            else -> Vendor.XIAOMI
+        }
+    }
 }

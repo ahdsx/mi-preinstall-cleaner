@@ -3,7 +3,10 @@
 package com.eynnzerr.telemetrycleaner.ui.cleaner
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -37,6 +41,7 @@ import com.eynnzerr.telemetrycleaner.data.DhizukuStatus
 import com.eynnzerr.telemetrycleaner.data.PackageAction
 import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PackageFamily
+import com.eynnzerr.telemetrycleaner.data.Vendor
 import com.eynnzerr.telemetrycleaner.data.PackageState
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.PrivilegeStatus
@@ -109,6 +114,38 @@ fun CleanerScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(SegmentedListDefaults.Gap),
             ) {
+                item(key = "vendor") {
+                    Column(Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            "识别机型：${PackageDirectory.deviceLabel} · 清单：${PackageDirectory.vendor.label}" +
+                                if (PackageDirectory.vendor != PackageDirectory.detectedVendor) "（手动切换）" else "（自动识别）",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Row(
+                            Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Vendor.entries.forEach { v ->
+                                FilterChip(
+                                    selected = PackageDirectory.vendor == v,
+                                    onClick = {
+                                        if (PackageDirectory.vendor != v) {
+                                            PackageDirectory.vendor = v
+                                            onIntent(CleanerIntent.Refresh)
+                                        }
+                                    },
+                                    label = { Text(v.label) },
+                                )
+                            }
+                        }
+                        if (PackageDirectory.vendor != Vendor.XIAOMI) {
+                            Text(
+                                "该厂商清单来自公开资料调研，未真机验证，保守分级；别卸项已锁定。先卸一项放心卸的试。",
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
                 item(key = "summary") {
                     Box(Modifier.padding(bottom = 10.dp)) { SummaryCard(state, onIntent) }
                 }
