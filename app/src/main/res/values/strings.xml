@@ -4,7 +4,7 @@
     <string name="freeze_title">Disable components</string>
     <string name="freeze_description">This disables the selected components in the spaces shown below and keeps their app data.</string>
     <string name="freeze_action">Disable</string>
-    <string name="app_name">Xiaomi Cleaner</string>
+    <string name="app_name">国产遥测卸载器</string>
     <string name="carrier_unicom">China Unicom</string>
     <string name="carrier_telecom">China Telecom</string>
     <string name="carrier_mobile">China Mobile</string>
@@ -350,7 +350,7 @@
     <string name="purpose_xiaomi_3">【可放心卸】后台守护进程，定期收集设备使用情况静默上传。卸了无影响。</string>
     <string name="purpose_xiaomi_4">【可放心卸】快应用运行框架，弹窗推广和流氓轻应用唤醒重灾区。卸了快应用打不开，普通App不受影响。</string>
     <string name="purpose_xiaomi_5">【可放心卸】快应用框架的配件组件。随快应用一起卸。</string>
-    <string name="purpose_xiaomi_6">【可放心卸】锁屏轮播壁纸+新闻资讯+轮播广告。卸了锁屏用自己壁纸。</string>
+    <string name="purpose_xiaomi_6">【系统保护·Shizuku卸不了】锁屏轮播壁纸+新闻资讯+轮播广告。MIUI保护名单拦截卸载（实测Failure [-1000]），可尝试禁用，或开启Dhizuku增强后重试。</string>
     <string name="purpose_xiaomi_7">【可放心卸】负一屏里的短视频流和激励广告推送。卸了负一屏变干净。</string>
     <string name="purpose_xiaomi_8">【可放心卸】桌面下拉搜索，带商业热词和应用推荐。卸了下拉搜索没了，桌面图标搜索不受影响。</string>
     <string name="purpose_xiaomi_9">【可放心卸】轻游戏微端框架，开屏小游戏弹窗来源。卸了无影响。</string>

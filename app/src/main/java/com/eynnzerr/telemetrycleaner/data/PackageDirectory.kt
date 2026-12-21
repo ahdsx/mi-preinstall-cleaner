@@ -130,7 +130,8 @@ internal object PackageDirectory {
         VendorCatalogs.honor, VendorCatalogs.samsung, VendorCatalogs.meizu, VendorCatalogs.nubia,
     ).flatMap { it[PackageFamily.DANGER].orEmpty() }.map { it.packageName }.toSet()
 
-    val protectedByRom = emptySet<String>()
+    /** ROM-protected: MIUI blocks Shizuku uninstall (verified on Redmi Note 11T Pro, Failure [-1000]). */
+    val protectedByRom = setOf("com.mfashiongallery.emag")
 
     private fun detectVendor(): Vendor {
         val id = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()

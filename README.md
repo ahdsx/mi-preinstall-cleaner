@@ -1,4 +1,4 @@
-# 小米（可用于大部分国产手机）预装清理 · Xiaomi Preinstall Cleaner
+# 国产遥测卸载器
 
 ## 致谢与来源（请保留）
 
@@ -63,7 +63,7 @@
 - **MIUI Daemon** `com.miui.daemon` — 后台守护进程，定期收集设备使用情况静默上传。卸了无影响。
 - **快应用框架** `com.miui.hybrid` — 快应用运行框架，弹窗推广和流氓轻应用唤醒重灾区。卸了快应用打不开，普通 App 不受影响。
 - **快应用配件** `com.miui.hybrid.accessory` — 快应用框架的配件组件。随快应用一起卸。
-- **小米画报** `com.mfashiongallery.emag` — 锁屏轮播壁纸+新闻资讯+轮播广告。卸了锁屏用自己壁纸。
+- **小米画报** `com.mfashiongallery.emag` — 锁屏轮播壁纸+新闻资讯+轮播广告。**系统保护：MIUI 拦截 Shizuku 卸载（实测 Failure [-1000]），可尝试禁用，或开启 Dhizuku 增强后重试。**
 - **负一屏短视频插件** `com.miui.newhome` — 负一屏里的短视频流和激励广告推送。卸了负一屏变干净。
 - **全局搜索** `com.android.quicksearchbox` — 桌面下拉搜索，带商业热词和应用推荐。卸了下拉搜索没了，桌面图标搜索不受影响。
 - **小米快游戏** `com.xiaomi.minigame` — 轻游戏微端框架，开屏小游戏弹窗来源。卸了无影响。
