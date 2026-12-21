@@ -165,7 +165,13 @@
     <string name="auto_cleanup_history_check_no_spaces">No spaces available to check</string>
     <string name="auto_cleanup_history_check_interrupted">Check interrupted</string>
     <string name="package_directory_title">Component directory</string>
-    <string name="package_directory_feedback">To suggest an addition or share feedback, open an <annotation link="issues">issue</annotation>.</string>
+    <string name="package_directory_feedback">To suggest an addition or share feedback, email <annotation link="issues">yafei1860@gmail.com</annotation>.</string>
+    <string name="report_system_apps_action">Report system app list</string>
+    <string name="report_system_apps_hint">Voluntarily share the system app list of this device to help improve the removable-app catalogues.</string>
+    <string name="report_system_apps_title">Report system app list?</string>
+    <string name="report_system_apps_message">Your mail app will send the package names and labels of the system apps of this device, plus the device manufacturer/model and Android version, to yafei1860@gmail.com. It helps analyse which preinstalled apps can be removed.\n\nNo account, phone number, location or other personal data is collected. You can review and edit the email before sending; nothing is sent until you tap send.</string>
+    <string name="report_system_apps_confirm">Agree, open mail</string>
+    <string name="feedback_no_mail_app">No mail app available</string>
     <string name="package_family_cross_vendor">Multiple manufacturers</string>
     <string name="package_family_color_os">OPPO / OnePlus / realme</string>
     <string name="package_family_xiaomi">Xiaomi / Redmi / POCO</string>
@@ -229,6 +235,15 @@
     <string name="confirm_restore">Restore components</string>
     <string name="uninstall_description">This uninstalls the components from the selected spaces and clears their local data.</string>
     <string name="confirm_uninstall_last_apk_warning">Cannot restore after uninstall (removes the last APK on this device)</string>
+    <string name="replacement_warning_title">Install a replacement first</string>
+    <string name="replacement_warning_message">Your selection includes key apps: %1$s.\n\nBefore uninstalling, install a replacement and set it as the default (keyboard/browser/launcher/dialer/SMS), and make sure it works. Removing one with no replacement can leave you unable to type, reach the home screen, or make calls.\n\nReplacement installed and set as default?</string>
+    <string name="replacement_warning_confirm">Replacement ready, continue</string>
+    <string name="replacement_category_ime">Keyboard</string>
+    <string name="replacement_category_browser">Browser</string>
+    <string name="replacement_category_launcher">Launcher</string>
+    <string name="replacement_category_dialer">Dialer/Contacts</string>
+    <string name="replacement_category_sms">SMS</string>
+    <string name="replacement_category_store">App store</string>
     <string name="restore_description">Disabled or hidden components will be re-enabled. Uninstalled components will be restored using the APK on this device.</string>
     <string name="cancel">Cancel</string>
     <string name="done">Done</string>

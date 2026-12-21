@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +51,7 @@ import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.ChangeTarget
 import com.eynnzerr.telemetrycleaner.data.DhizukuStatus
 import com.eynnzerr.telemetrycleaner.data.PackageAction
+import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PrivilegeBackend
 import com.eynnzerr.telemetrycleaner.data.ScanSnapshot
 import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerIntent
@@ -106,6 +108,37 @@ internal fun CleanerSheetContent(
                 PackageAction.RESTORE -> R.drawable.ic_restore
             }
             SheetTitle(title)
+            // Key replaceable apps (IME/browser/launcher/dialer/SMS/store): warn before removal.
+            val replacementWarnings = if (panel.action == PackageAction.RESTORE) emptyList() else
+                panel.targets.mapNotNull { target ->
+                    PackageDirectory.replacementCategory(target.packageName)?.let { category ->
+                        val name = snapshot?.packages?.firstOrNull { it.entry.packageName == target.packageName }
+                            ?.entry?.displayName ?: target.packageName
+                        name to category
+                    }
+                }.distinct()
+            var showReplacementWarning by remember(panel) { mutableStateOf(false) }
+            if (showReplacementWarning) {
+                val listing = replacementWarnings
+                    .map { (name, category) -> "$name（${stringResource(category)}）" }
+                    .joinToString("、")
+                AlertDialog(
+                    onDismissRequest = { showReplacementWarning = false },
+                    title = { Text(stringResource(R.string.replacement_warning_title)) },
+                    text = { Text(stringResource(R.string.replacement_warning_message, listing)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showReplacementWarning = false
+                            onIntent(CleanerIntent.ConfirmAction)
+                        }) { Text(stringResource(R.string.replacement_warning_confirm)) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showReplacementWarning = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
+            }
             if (panel.action != PackageAction.RESTORE) {
                 val freezeOnly = panel.action == PackageAction.DISABLE
                 Row(
@@ -185,7 +218,11 @@ internal fun CleanerSheetContent(
                     enabled = state.readyForActions,
                     destructive = uninstall,
                 ) {
-                    onIntent(CleanerIntent.ConfirmAction)
+                    if (replacementWarnings.isNotEmpty()) {
+                        showReplacementWarning = true
+                    } else {
+                        onIntent(CleanerIntent.ConfirmAction)
+                    }
                 }
             }
         }

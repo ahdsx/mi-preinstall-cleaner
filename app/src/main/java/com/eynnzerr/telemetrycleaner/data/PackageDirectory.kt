@@ -133,6 +133,29 @@ internal object PackageDirectory {
     /** ROM-protected: MIUI blocks Shizuku uninstall (verified on Redmi Note 11T Pro, Failure [-1000]). */
     val protectedByRom = setOf("com.mfashiongallery.emag")
 
+    /**
+     * Key replaceable apps (IME/browser/launcher/dialer/SMS/store): removing one before a
+     * replacement is installed and set as default can leave the phone unusable
+     * (no keyboard, no home screen, no dialer). Returns the category label resource, or null.
+     */
+    fun replacementCategory(packageName: String): Int? {
+        val pkg = packageName.lowercase()
+        return when {
+            "gamelauncher" in pkg || "kidshome" in pkg -> null
+            "inputmethod" in pkg || "input_" in pkg || "keyboard" in pkg ||
+                "honeyboard" in pkg || "sogou" in pkg -> R.string.replacement_category_ime
+            "browser" in pkg -> R.string.replacement_category_browser
+            pkg.endsWith("launcher") || pkg.endsWith("launcher2") || pkg == "com.miui.home" ->
+                R.string.replacement_category_launcher
+            "dialer" in pkg || pkg.endsWith(".contacts") -> R.string.replacement_category_dialer
+            ".mms" in pkg || "messaging" in pkg || pkg.endsWith(".sms") ->
+                R.string.replacement_category_sms
+            "appstore" in pkg || "mstore" in pkg || "neostore" in pkg || "samsungapps" in pkg ->
+                R.string.replacement_category_store
+            else -> null
+        }
+    }
+
     private fun detectVendor(): Vendor {
         val id = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
         return when {

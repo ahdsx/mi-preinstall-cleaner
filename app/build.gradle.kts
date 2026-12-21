@@ -36,8 +36,8 @@ android {
         // Lowered from 29 to 28 to support Android 9 (API 28) devices.
         minSdk = 28
         targetSdk = 37
-        versionCode = 30
-        versionName = "3.0"
+        versionCode = 31
+        versionName = "3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

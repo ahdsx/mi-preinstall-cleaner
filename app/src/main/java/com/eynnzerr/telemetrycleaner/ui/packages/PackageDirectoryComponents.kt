@@ -34,6 +34,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -56,6 +60,7 @@ import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.CustomPackagePreview
 import com.eynnzerr.telemetrycleaner.data.PackageEntry
 import com.eynnzerr.telemetrycleaner.feature.packages.AddCustomPackageStatus
+import com.eynnzerr.telemetrycleaner.ui.components.ExpressiveButton
 import com.eynnzerr.telemetrycleaner.ui.components.PackageInfoCard
 import com.eynnzerr.telemetrycleaner.ui.components.PackageNameText
 import com.eynnzerr.telemetrycleaner.ui.components.StatusBadge
@@ -63,9 +68,9 @@ import com.eynnzerr.telemetrycleaner.ui.components.StatusTone
 import com.eynnzerr.telemetrycleaner.ui.components.label
 import com.eynnzerr.telemetrycleaner.ui.components.segmentedContainerColor
 
-/** Links the annotated word in the translated feedback prompt to GitHub Issues. */
+/** Links the annotated feedback email address to the user's mail app. */
 @Composable
-internal fun PackageDirectoryFeedback(onOpenIssues: () -> Unit) {
+internal fun PackageDirectoryFeedback(onOpenFeedback: () -> Unit) {
     val feedback = LocalResources.current.getText(R.string.package_directory_feedback)
     val linkStyle = TextLinkStyles(
         style = SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
@@ -78,7 +83,7 @@ internal fun PackageDirectoryFeedback(onOpenIssues: () -> Unit) {
                     .firstOrNull { it.key == "link" && it.value == "issues" }
                     ?.let { span ->
                         addLink(
-                            LinkAnnotation.Clickable(tag = "issues", styles = linkStyle) { onOpenIssues() },
+                            LinkAnnotation.Clickable(tag = "issues", styles = linkStyle) { onOpenFeedback() },
                             feedback.getSpanStart(span),
                             feedback.getSpanEnd(span),
                         )
@@ -301,4 +306,48 @@ internal fun AddCustomPackageDialog(
             }
         },
     )
+}
+
+/**
+ * Voluntary, consent-first report of this device's system apps, sent through the user's own
+ * mail app so they can review the exact content before anything leaves the phone.
+ */
+@Composable
+internal fun PackageDirectoryReport(onReportSystemApps: () -> Unit) {
+    var showConsent by remember { mutableStateOf(false) }
+    if (showConsent) {
+        AlertDialog(
+            onDismissRequest = { showConsent = false },
+            title = { Text(stringResource(R.string.report_system_apps_title)) },
+            text = { Text(stringResource(R.string.report_system_apps_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showConsent = false
+                    onReportSystemApps()
+                }) { Text(stringResource(R.string.report_system_apps_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConsent = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = segmentedContainerColor(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.report_system_apps_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ExpressiveButton(label = R.string.report_system_apps_action) { showConsent = true }
+        }
+    }
 }

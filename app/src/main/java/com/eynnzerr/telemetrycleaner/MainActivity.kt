@@ -3,6 +3,7 @@ package com.eynnzerr.telemetrycleaner
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -48,7 +49,9 @@ import com.eynnzerr.telemetrycleaner.ui.settings.AccessGuideScreen
 import com.eynnzerr.telemetrycleaner.ui.settings.ReleaseCheckDialog
 import com.eynnzerr.telemetrycleaner.ui.settings.SettingsScreen
 import com.eynnzerr.telemetrycleaner.ui.theme.TelemetryCleanerTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -58,6 +61,9 @@ private const val GITHUB_REPOSITORY = "ahdsx/mi-preinstall-cleaner"
 
 /** The project's homepage on GitHub. */
 private const val GITHUB_PROJECT_URL = "https://github.com/$GITHUB_REPOSITORY"
+
+/** Feedback and voluntary system-app reports go to the maintainer's mailbox. */
+private const val FEEDBACK_EMAIL = "yafei1860@gmail.com"
 
 /** Serializable Navigation 3 route keys persisted safely across process and configuration changes. */
 @Serializable
@@ -245,7 +251,8 @@ class MainActivity : ComponentActivity() {
                                 onCheckPackage = directoryViewModel::checkPackage,
                                 onSubmitAdd = directoryViewModel::submitAdd,
                                 onRemoveCustomPackage = directoryViewModel::removeCustomPackage,
-                                onOpenIssues = { openLink("$GITHUB_PROJECT_URL/issues") },
+                                onOpenFeedback = { sendFeedbackEmail() },
+                                onReportSystemApps = { reportSystemApps() },
                                 onBack = goBack,
                             )
                         }
@@ -309,6 +316,58 @@ class MainActivity : ComponentActivity() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    /** Opens the user's mail app addressed to the feedback mailbox. */
+    private fun sendFeedbackEmail() {
+        openMailComposer(
+            subject = "国产遥测卸载器反馈",
+            body = "手机厂商/型号：${Build.MANUFACTURER} ${Build.MODEL}\n安卓版本：${Build.VERSION.RELEASE}\nApp 版本：${BuildConfig.VERSION_NAME}\n\n反馈内容：\n",
+        )
+    }
+
+    /**
+     * Collects installed system apps (package name + label) and opens a pre-filled email.
+     * Only runs after the user agrees in the consent dialog; sending stays in their mail app.
+     */
+    private fun reportSystemApps() {
+        lifecycleScope.launch {
+            val body = withContext(Dispatchers.IO) {
+                val pm = packageManager
+                val systemApps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+                    .filter { it.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0 }
+                    .sortedBy { it.packageName }
+                buildString {
+                    appendLine("国产遥测卸载器 系统应用清单上报")
+                    appendLine("手机厂商/型号：${Build.MANUFACTURER} ${Build.MODEL} (${Build.BRAND})")
+                    appendLine("安卓版本：${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+                    appendLine("系统版本：${Build.DISPLAY}")
+                    appendLine("App 版本：${BuildConfig.VERSION_NAME}")
+                    appendLine("系统应用数量：${systemApps.size}")
+                    appendLine("---")
+                    systemApps.forEach { app ->
+                        appendLine("${app.packageName}\t${pm.getApplicationLabel(app)}")
+                    }
+                }
+            }
+            openMailComposer(
+                subject = "系统应用清单上报 ${Build.MANUFACTURER} ${Build.MODEL}",
+                body = body,
+            )
+        }
+    }
+
+    /** Opens a mail composer to the feedback mailbox; the user reviews and sends it themselves. */
+    private fun openMailComposer(subject: String, body: String) {
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL")).apply {
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.feedback_no_mail_app, Toast.LENGTH_SHORT).show()
         }
     }
 

@@ -37,7 +37,8 @@ internal fun PackageDirectoryScreen(
     onCheckPackage: () -> Unit,
     onSubmitAdd: () -> Unit,
     onRemoveCustomPackage: (String) -> Unit,
-    onOpenIssues: () -> Unit,
+    onOpenFeedback: () -> Unit,
+    onReportSystemApps: () -> Unit,
     onBack: () -> Unit,
 ) {
     SecondaryListScreen(
@@ -61,7 +62,10 @@ internal fun PackageDirectoryScreen(
         },
     ) {
         item(key = "feedback") {
-            PackageDirectoryFeedback(onOpenIssues)
+            PackageDirectoryFeedback(onOpenFeedback)
+        }
+        item(key = "report") {
+            PackageDirectoryReport(onReportSystemApps)
         }
         if (state.customPackageNames.isNotEmpty()) {
             item(key = "custom_heading") {
@@ -114,7 +118,8 @@ private fun PackageDirectoryScreenPreview() {
             onCheckPackage = {},
             onSubmitAdd = {},
             onRemoveCustomPackage = {},
-            onOpenIssues = {},
+            onOpenFeedback = {},
+            onReportSystemApps = {},
             onBack = {},
         )
     }

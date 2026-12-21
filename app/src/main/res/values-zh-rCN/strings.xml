@@ -160,7 +160,13 @@
     <string name="auto_cleanup_history_check_no_spaces">无可检查空间</string>
     <string name="auto_cleanup_history_check_interrupted">检查已中断</string>
     <string name="package_directory_title">组件检查清单</string>
-    <string name="package_directory_feedback">如有补充/反馈，欢迎提 <annotation link="issues">Issue</annotation></string>
+    <string name="package_directory_feedback">如有补充/反馈，欢迎发邮件到 <annotation link="issues">yafei1860@gmail.com</annotation></string>
+    <string name="report_system_apps_action">上报系统应用清单</string>
+    <string name="report_system_apps_hint">自愿上报本机系统应用清单，帮助完善各厂商可卸载列表。</string>
+    <string name="report_system_apps_title">上报系统应用清单？</string>
+    <string name="report_system_apps_message">将通过你的邮件应用，把本机系统应用的包名和名称、手机厂商型号、安卓版本发到 yafei1860@gmail.com，用于分析哪些预装可以卸载、完善后续更新。\n\n不收集账号、手机号、位置等个人信息。邮件发送前你可以在邮件应用里查看和修改，不点发送就不会发出。</string>
+    <string name="report_system_apps_confirm">同意，打开邮件</string>
+    <string name="feedback_no_mail_app">没有可用的邮件应用</string>
     <string name="package_family_cross_vendor">跨厂商</string>
     <string name="package_family_color_os">OPPO / 一加 / realme</string>
     <string name="package_family_xiaomi">小米 / Redmi / POCO</string>
@@ -222,6 +228,15 @@
     <string name="confirm_restore">恢复组件</string>
     <string name="uninstall_description">将卸载所选空间中的组件并清除组件数据。</string>
     <string name="confirm_uninstall_last_apk_warning">卸载后无法恢复（将移除设备上最后一份 APK）</string>
+    <string name="replacement_warning_title">先装好替代应用</string>
+    <string name="replacement_warning_message">你选的里面有关键应用：%1$s。\n\n卸载前请先装好替代应用，并把它设为默认（输入法/浏览器/桌面/拨号/短信等），确认能正常用再卸载。没替代就卸，可能打不了字、回不了桌面、打不了电话。\n\n已经装好并设为默认了？</string>
+    <string name="replacement_warning_confirm">已装好替代，继续</string>
+    <string name="replacement_category_ime">输入法</string>
+    <string name="replacement_category_browser">浏览器</string>
+    <string name="replacement_category_launcher">桌面</string>
+    <string name="replacement_category_dialer">拨号/联系人</string>
+    <string name="replacement_category_sms">短信</string>
+    <string name="replacement_category_store">应用商店</string>
     <string name="restore_description">已停用或已隐藏的组件将恢复启用，已卸载的组件将用设备上保留的 APK 恢复。</string>
     <string name="cancel">取消</string>
     <string name="done">完成</string>
