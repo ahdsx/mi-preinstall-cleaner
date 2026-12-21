@@ -1,4 +1,4 @@
-# 小米预装清理 · Xiaomi Preinstall Cleaner
+# 小米（可用于大部分国产手机）预装清理 · Xiaomi Preinstall Cleaner
 
 ## 致谢与来源（请保留）
 
