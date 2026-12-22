@@ -39,6 +39,8 @@ internal fun PackageDirectoryScreen(
     onRemoveCustomPackage: (String) -> Unit,
     onOpenFeedback: () -> Unit,
     onReportSystemApps: () -> Unit,
+    onOpenQqGroup: () -> Unit = {},
+    onCopyQqGroup: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     SecondaryListScreen(
@@ -63,6 +65,9 @@ internal fun PackageDirectoryScreen(
     ) {
         item(key = "feedback") {
             PackageDirectoryFeedback(onOpenFeedback)
+        }
+        item(key = "qq_group") {
+            PackageDirectoryQqGroup(onOpenQqGroup, onCopyQqGroup)
         }
         item(key = "report") {
             PackageDirectoryReport(onReportSystemApps)

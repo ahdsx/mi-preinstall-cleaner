@@ -66,6 +66,7 @@ fun CleanerScreen(
     onRequestDhizukuPermission: () -> Unit = {},
     onRefreshDhizukuStatus: () -> Unit = {},
     onOpenGuide: (Boolean) -> Unit = {},
+    onOpenSupport: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val listState = rememberLazyListState()
@@ -91,6 +92,7 @@ fun CleanerScreen(
                 activity = state.activity,
                 onRefresh = { onIntent(CleanerIntent.Refresh) },
                 onOpenSettings = onOpenSettings,
+                onOpenSupport = onOpenSupport,
                 scrollBehavior = scrollBehavior,
             )
         },

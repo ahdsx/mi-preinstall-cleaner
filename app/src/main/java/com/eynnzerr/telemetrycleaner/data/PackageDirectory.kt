@@ -16,7 +16,7 @@ internal enum class PackageFamily { SAFE, OPTIONAL, DANGER }
 /** Supported device vendors; catalogue switches automatically by manufacturer, manual override in UI. */
 internal enum class Vendor(val label: String) {
     XIAOMI("小米/Redmi"), OPPO("OPPO/一加/realme"), VIVO("vivo/iQOO"),
-    HUAWEI("华为"), HONOR("荣耀"), SAMSUNG("三星"), MEIZU("魅族"), NUBIA("努比亚/红魔"),
+    HUAWEI("华为"), HONOR("荣耀"), SAMSUNG("三星"), MEIZU("魅族"), NUBIA("努比亚/红魔"), LENOVO("联想"),
 }
 
 /** Exact component identities for scans, grouped by removal risk. */
@@ -120,6 +120,7 @@ internal object PackageDirectory {
             Vendor.SAMSUNG -> VendorCatalogs.samsung
             Vendor.MEIZU -> VendorCatalogs.meizu
             Vendor.NUBIA -> VendorCatalogs.nubia
+            Vendor.LENOVO -> VendorCatalogs.lenovo
         }
 
     val variants get() = groups.values.flatten().associateBy(PackageEntry::packageName)
@@ -127,11 +128,11 @@ internal object PackageDirectory {
     /** DANGER-group packages of every catalogue: never uninstallable, whichever vendor is selected. */
     val dangerous: Set<String> = listOf(
         xiaomiGroups, VendorCatalogs.oppo, VendorCatalogs.vivo, VendorCatalogs.huawei,
-        VendorCatalogs.honor, VendorCatalogs.samsung, VendorCatalogs.meizu, VendorCatalogs.nubia,
+        VendorCatalogs.honor, VendorCatalogs.samsung, VendorCatalogs.meizu, VendorCatalogs.nubia, VendorCatalogs.lenovo,
     ).flatMap { it[PackageFamily.DANGER].orEmpty() }.map { it.packageName }.toSet()
 
     /** ROM-protected: MIUI blocks Shizuku uninstall (verified on Redmi Note 11T Pro, Failure [-1000]). */
-    val protectedByRom = setOf("com.mfashiongallery.emag")
+    val protectedByRom = setOf("com.mfashiongallery.emag", "com.miui.newhome")
 
     /**
      * Key replaceable apps (IME/browser/launcher/dialer/SMS/store): removing one before a
@@ -141,16 +142,22 @@ internal object PackageDirectory {
     fun replacementCategory(packageName: String): Int? {
         val pkg = packageName.lowercase()
         return when {
-            "gamelauncher" in pkg || "kidshome" in pkg -> null
-            "inputmethod" in pkg || "input_" in pkg || "keyboard" in pkg ||
-                "honeyboard" in pkg || "sogou" in pkg -> R.string.replacement_category_ime
+            // Look-alikes that are not the key app itself: game/kids launchers,
+            // secure keyboard, theme store, store widget.
+            "gamelauncher" in pkg || "kidshome" in pkg || "securitykeyboard" in pkg ||
+                "themestore" in pkg || "widgetapp" in pkg -> null
+            "inputmethod" in pkg || "input_" in pkg || "baidu.input" in pkg ||
+                "keyboard" in pkg || "honeyboard" in pkg || "sogou" in pkg ||
+                "swiftkey" in pkg -> R.string.replacement_category_ime
             "browser" in pkg -> R.string.replacement_category_browser
             pkg.endsWith("launcher") || pkg.endsWith("launcher2") || pkg == "com.miui.home" ->
                 R.string.replacement_category_launcher
-            "dialer" in pkg || pkg.endsWith(".contacts") -> R.string.replacement_category_dialer
+            "dialer" in pkg || pkg.endsWith("contacts") -> R.string.replacement_category_dialer
             ".mms" in pkg || "messaging" in pkg || pkg.endsWith(".sms") ->
                 R.string.replacement_category_sms
-            "appstore" in pkg || "mstore" in pkg || "neostore" in pkg || "samsungapps" in pkg ->
+            // appmarket = Huawei/Honor, .market = OPPO software store.
+            "appstore" in pkg || "appmarket" in pkg || pkg.endsWith(".market") ||
+                "mstore" in pkg || "neostore" in pkg || "samsungapps" in pkg ->
                 R.string.replacement_category_store
             else -> null
         }
@@ -167,6 +174,7 @@ internal object PackageDirectory {
             "samsung" in id -> Vendor.SAMSUNG
             "meizu" in id -> Vendor.MEIZU
             listOf("nubia", "redmagic", "zte").any(id::contains) -> Vendor.NUBIA
+            listOf("lenovo", "legion").any(id::contains) -> Vendor.LENOVO
             else -> Vendor.XIAOMI
         }
     }

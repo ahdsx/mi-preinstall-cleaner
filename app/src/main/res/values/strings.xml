@@ -5,6 +5,7 @@
     <string name="freeze_description">This disables the selected components in the spaces shown below and keeps their app data.</string>
     <string name="freeze_action">Disable</string>
     <string name="app_name">国产遥测卸载器</string>
+    <string name="home_title">赵巡ahdsx出品</string>
     <string name="carrier_unicom">China Unicom</string>
     <string name="carrier_telecom">China Telecom</string>
     <string name="carrier_mobile">China Mobile</string>
@@ -171,7 +172,20 @@
     <string name="report_system_apps_title">Report system app list?</string>
     <string name="report_system_apps_message">Your mail app will send the package names and labels of the system apps of this device, plus the device manufacturer/model and Android version, to yafei1860@gmail.com. It helps analyse which preinstalled apps can be removed.\n\nNo account, phone number, location or other personal data is collected. You can review and edit the email before sending; nothing is sent until you tap send.</string>
     <string name="report_system_apps_confirm">Agree, open mail</string>
+    <string name="support_action">♥ Support</string>
+    <string name="support_title">Support the author</string>
+    <string name="support_heading">Thanks for using this tool</string>
+    <string name="support_body">Free and open source, no ads, no telemetry. If it helped, buy the author a tea. Donations are voluntary; every feature stays free either way.</string>
+    <string name="support_alipay">Alipay</string>
+    <string name="support_wechat">WeChat Pay</string>
+    <string name="qq_group_title">QQ group: 1032964697</string>
+    <string name="qq_group_body">Feedback and updates in the QQ group. Email feedback also stays: yafei1860@gmail.com</string>
+    <string name="qq_group_open">Open QQ</string>
+    <string name="qq_group_copy">Copy group ID</string>
+    <string name="qq_group_copied">Group ID copied: 1032964697</string>
+    <string name="qq_group_open_failed">Could not open QQ; group ID copied</string>
     <string name="feedback_no_mail_app">No mail app available</string>
+    <string name="report_system_apps_empty">Could not read the system app list. Make sure Shizuku is running and authorized, or allow this app to read the app list in system settings, then try again.</string>
     <string name="package_family_cross_vendor">Multiple manufacturers</string>
     <string name="package_family_color_os">OPPO / OnePlus / realme</string>
     <string name="package_family_xiaomi">Xiaomi / Redmi / POCO</string>
@@ -366,7 +380,7 @@
     <string name="purpose_xiaomi_4">【可放心卸】快应用运行框架，弹窗推广和流氓轻应用唤醒重灾区。卸了快应用打不开，普通App不受影响。</string>
     <string name="purpose_xiaomi_5">【可放心卸】快应用框架的配件组件。随快应用一起卸。</string>
     <string name="purpose_xiaomi_6">【系统保护·Shizuku卸不了】锁屏轮播壁纸+新闻资讯+轮播广告。MIUI保护名单拦截卸载（实测Failure [-1000]），可尝试禁用，或开启Dhizuku增强后重试。</string>
-    <string name="purpose_xiaomi_7">【可放心卸】负一屏里的短视频流和激励广告推送。卸了负一屏变干净。</string>
+    <string name="purpose_xiaomi_7">【系统保护·Shizuku卸不了】负一屏里的短视频流和激励广告推送。新澎湃保护名单拦截卸载（用户实测Failure [-1000]），可尝试禁用，或开启Dhizuku增强后重试。</string>
     <string name="purpose_xiaomi_8">【可放心卸】桌面下拉搜索，带商业热词和应用推荐。卸了下拉搜索没了，桌面图标搜索不受影响。</string>
     <string name="purpose_xiaomi_9">【可放心卸】轻游戏微端框架，开屏小游戏弹窗来源。卸了无影响。</string>
     <string name="purpose_xiaomi_10">【可放心卸】小米游戏商店，推广通知多。不玩小米渠道游戏可卸。</string>

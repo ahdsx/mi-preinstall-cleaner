@@ -23,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -64,12 +65,13 @@ internal fun CleanerTopBar(
     activity: CleanerActivity,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSupport: () -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     TopAppBar(
         title = {
             Text(
-                text = stringResource(R.string.app_name),
+                text = stringResource(R.string.home_title),
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -87,6 +89,13 @@ internal fun CleanerTopBar(
             }
         },
         actions = {
+            FilledTonalButton(
+                onClick = onOpenSupport,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            ) {
+                Text(stringResource(R.string.support_action), maxLines = 1, softWrap = false)
+            }
+            Spacer(Modifier.width(4.dp))
             IconButton(
                 onClick = onRefresh,
                 enabled = activity == CleanerActivity.IDLE,

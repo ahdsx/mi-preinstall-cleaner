@@ -351,3 +351,25 @@ internal fun PackageDirectoryReport(onReportSystemApps: () -> Unit) {
         }
     }
 }
+
+
+@Composable
+internal fun PackageDirectoryQqGroup(onOpenQqGroup: () -> Unit, onCopyQqGroup: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = segmentedContainerColor(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.qq_group_title), style = MaterialTheme.typography.titleMediumEmphasized)
+            Text(stringResource(R.string.qq_group_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = onOpenQqGroup) { Text(stringResource(R.string.qq_group_open)) }
+                TextButton(onClick = onCopyQqGroup) { Text(stringResource(R.string.qq_group_copy)) }
+            }
+        }
+    }
+}
