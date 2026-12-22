@@ -1,5 +1,7 @@
 # 国产遥测卸载器
 
+[![下载量](https://img.shields.io/github/downloads/ahdsx/mi-preinstall-cleaner/total)](https://github.com/ahdsx/mi-preinstall-cleaner/releases)
+
 ## 致谢与来源（请保留）
 
 本项目基于开源项目 **[TelemetryCleaner](https://github.com/Eynnzerr/TelemetryCleaner)** 二次开发，衷心感谢原作者 **Eynnzerr** 及各位贡献者：是原项目验证过的 Shizuku 免 Root 扫描、卸载与恢复框架，让本项目不必从零手工拼包。同样感谢 [Shizuku](https://github.com/RikkaApps/Shizuku) 与 [Dhizuku](https://github.com/iamr0s/Dhizuku) 的作者与维护者。
