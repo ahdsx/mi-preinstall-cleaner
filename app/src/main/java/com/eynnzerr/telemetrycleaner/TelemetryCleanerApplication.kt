@@ -42,6 +42,18 @@ class TelemetryCleanerApplication : Application() {
     /** Makes the application context and cleaner dependencies available to Android entry points. */
     override fun onCreate() {
         super.onCreate()
+        // Persist uncaught exceptions to the local error log, then let the
+        // system crash handling (and its prompt) proceed as usual.
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            com.eynnzerr.telemetrycleaner.data.preferences.ErrorLogStore.append(
+                this,
+                "未捕获异常",
+                packageName,
+                throwable.stackTraceToString().take(2000),
+            )
+            previousHandler?.uncaughtException(thread, throwable)
+        }
         startKoin {
             androidContext(this@TelemetryCleanerApplication)
             modules(cleanerModule)

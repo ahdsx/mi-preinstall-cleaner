@@ -21,6 +21,7 @@ import com.eynnzerr.telemetrycleaner.data.packagemanager.toLookupResult
 import com.eynnzerr.telemetrycleaner.data.preferences.AutoCleanupHistoryStore
 import com.eynnzerr.telemetrycleaner.data.preferences.AutoCleanupRemoval
 import com.eynnzerr.telemetrycleaner.data.preferences.CleanerSettings
+import com.eynnzerr.telemetrycleaner.data.preferences.ErrorLogStore
 import com.eynnzerr.telemetrycleaner.data.preferences.removalKey
 import java.io.File
 import kotlin.math.roundToInt
@@ -281,13 +282,25 @@ class CleanerRepository internal constructor(
                         }
                     }
                     val denialLog = outcome.denialLog
-                    if (denialLog == null) {
+                    val finalOutcome = if (denialLog == null) {
                         outcome
                     } else {
                         outcome.copy(
                             denialLog = denialContext(target, backend, preferences.dhizukuFallbackEnabled) + denialLog,
                         )
                     }
+                    if (!finalOutcome.success) {
+                        ErrorLogStore.append(
+                            appContext,
+                            action.name,
+                            target.packageName,
+                            listOfNotNull(
+                                finalOutcome.failure?.toString(),
+                                finalOutcome.denialLog,
+                            ).joinToString("\n"),
+                        )
+                    }
+                    finalOutcome
                 }
             }
         }
@@ -366,6 +379,14 @@ class CleanerRepository internal constructor(
                                 AutoCleanupRemoval(System.currentTimeMillis(), target.packageName, user, outcome.success),
                             )
                         }
+                    }
+                    if (!outcome.success) {
+                        ErrorLogStore.append(
+                            appContext,
+                            "AUTO_CLEANUP_UNINSTALL",
+                            target.packageName,
+                            listOfNotNull(outcome.failure?.toString(), outcome.denialLog).joinToString("\n"),
+                        )
                     }
                     outcome
                 }

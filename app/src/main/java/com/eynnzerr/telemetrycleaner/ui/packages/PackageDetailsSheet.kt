@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.AndroidUser
 import com.eynnzerr.telemetrycleaner.data.DetectedPackage
+import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.ScanSnapshot
 import com.eynnzerr.telemetrycleaner.ui.cleaner.statusTone
 import com.eynnzerr.telemetrycleaner.ui.components.PackageNameText
@@ -191,7 +192,8 @@ private fun DetailFields(result: DetectedPackage, users: List<AndroidUser>) {
     val scope = rememberCoroutineScope()
     val copyLabel = stringResource(R.string.copy_package_name)
 
-    val purpose = result.entry.purpose?.let { stringResource(it) } ?: result.entry.purposeText
+    val purpose = (result.entry.purpose?.let { stringResource(it) } ?: result.entry.purposeText)
+        ?.plus("\n运行：" + PackageDirectory.runtimeBehavior(result.entry))
     val metadataRows = buildList<Pair<Int, String>> {
         purpose?.let { add(R.string.details_purpose to it) }
         result.versionName?.let { add(R.string.details_version to it) }

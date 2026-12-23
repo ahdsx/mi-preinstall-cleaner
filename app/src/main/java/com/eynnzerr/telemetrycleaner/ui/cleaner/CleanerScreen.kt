@@ -166,6 +166,9 @@ fun CleanerScreen(
                     item(key = "carrier_heading") {
                         Box(Modifier.padding(bottom = 10.dp)) { CarrierSectionHeading(state, onIntent) }
                     }
+                    item(key = "runtime_legend") {
+                        Box(Modifier.padding(bottom = 10.dp)) { RuntimeLegend() }
+                    }
 
                     val carrierData = Carrier.entries.map { carrier ->
                         val entries = snapshot.packages.filter { carrier in it.entry.carriers }

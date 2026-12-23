@@ -40,6 +40,7 @@ internal fun PackageDirectoryScreen(
     onOpenFeedback: () -> Unit,
     onReportSystemApps: () -> Unit,
     onOpenQqGroup: () -> Unit = {},
+    onSendErrorLog: (String) -> Unit = {},
     onCopyQqGroup: () -> Unit = {},
     onBack: () -> Unit,
 ) {
@@ -71,6 +72,9 @@ internal fun PackageDirectoryScreen(
         }
         item(key = "report") {
             PackageDirectoryReport(onReportSystemApps)
+        }
+        item(key = "error_log") {
+            PackageDirectoryErrorLog(onSendErrorLog)
         }
         if (state.customPackageNames.isNotEmpty()) {
             item(key = "custom_heading") {

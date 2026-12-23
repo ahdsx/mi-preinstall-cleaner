@@ -17,6 +17,7 @@ internal enum class PackageFamily { SAFE, OPTIONAL, DANGER }
 internal enum class Vendor(val label: String) {
     XIAOMI("小米/Redmi"), OPPO("OPPO/一加/realme"), VIVO("vivo/iQOO"),
     HUAWEI("华为"), HONOR("荣耀"), SAMSUNG("三星"), MEIZU("魅族"), NUBIA("努比亚/红魔"), LENOVO("联想"),
+    MOTOROLA("摩托罗拉"), TRANSSION("传音/itel/Infinix/Tecno"), COOLPAD("酷派"), BLACKSHARK("黑鲨"), ZTE("中兴"),
 }
 
 /** Exact component identities for scans, grouped by removal risk. */
@@ -85,6 +86,7 @@ internal object PackageDirectory {
             PackageEntry("com.xiaomi.micloud.sdk", "小米云SDK", emptySet(), R.string.purpose_xiaomi_57),
             PackageEntry("com.miui.personalassistant", "智能助理(负一屏)", emptySet(), R.string.purpose_xiaomi_58),
             PackageEntry("com.xiaomi.joyose", "Joyose 调度", emptySet(), R.string.purpose_xiaomi_59),
+            PackageEntry("com.miui.misound", "小米音效（分应用音量）", emptySet(), null, "干啥的：均衡器、耳机调音和单独应用音量调节。收集：未披露。卸了影响：单独应用音量调节入口和均衡器消失，之前被静音的应用无法恢复声音；用户反馈实测。需要分应用音量就别卸，卸了可在本 App 恢复。"),
         ),
         PackageFamily.DANGER to listOf(
             PackageEntry("com.miui.securitycenter", "手机管家核心", emptySet(), R.string.purpose_xiaomi_60),
@@ -113,22 +115,28 @@ internal object PackageDirectory {
     val groups: Map<PackageFamily, List<PackageEntry>>
         get() = when (vendor) {
             Vendor.XIAOMI -> xiaomiGroups
-            Vendor.OPPO -> VendorCatalogs.oppo
-            Vendor.VIVO -> VendorCatalogs.vivo
+            Vendor.OPPO -> VendorCatalogs.merge(VendorCatalogs.oppo, VendorCatalogs.oppoExtra)
+            Vendor.VIVO -> VendorCatalogs.merge(VendorCatalogs.vivo, VendorCatalogs.vivoExtra)
             Vendor.HUAWEI -> VendorCatalogs.huawei
             Vendor.HONOR -> VendorCatalogs.honor
             Vendor.SAMSUNG -> VendorCatalogs.samsung
             Vendor.MEIZU -> VendorCatalogs.meizu
-            Vendor.NUBIA -> VendorCatalogs.nubia
+            Vendor.NUBIA -> VendorCatalogs.merge(VendorCatalogs.nubia, VendorCatalogs.nubiaExtra)
             Vendor.LENOVO -> VendorCatalogs.lenovo
+            Vendor.MOTOROLA -> VendorCatalogs.motorola
+            Vendor.TRANSSION -> VendorCatalogs.transsion
+            Vendor.COOLPAD -> VendorCatalogs.coolpad
+            Vendor.BLACKSHARK -> VendorCatalogs.blackshark
+            Vendor.ZTE -> VendorCatalogs.zte
         }
 
     val variants get() = groups.values.flatten().associateBy(PackageEntry::packageName)
 
     /** DANGER-group packages of every catalogue: never uninstallable, whichever vendor is selected. */
     val dangerous: Set<String> = listOf(
-        xiaomiGroups, VendorCatalogs.oppo, VendorCatalogs.vivo, VendorCatalogs.huawei,
+        xiaomiGroups, VendorCatalogs.oppo, VendorCatalogs.oppoExtra, VendorCatalogs.vivo, VendorCatalogs.vivoExtra, VendorCatalogs.nubiaExtra, VendorCatalogs.huawei,
         VendorCatalogs.honor, VendorCatalogs.samsung, VendorCatalogs.meizu, VendorCatalogs.nubia, VendorCatalogs.lenovo,
+        VendorCatalogs.motorola, VendorCatalogs.transsion, VendorCatalogs.coolpad, VendorCatalogs.blackshark, VendorCatalogs.zte,
     ).flatMap { it[PackageFamily.DANGER].orEmpty() }.map { it.packageName }.toSet()
 
     /** ROM-protected: MIUI blocks Shizuku uninstall (verified on Redmi Note 11T Pro, Failure [-1000]). */
@@ -163,6 +171,68 @@ internal object PackageDirectory {
         }
     }
 
+
+    /**
+     * Runtime behaviour label, judged by component type (telemetry/push/sync services vs
+     * user-opened tools), NOT measured per package on a real device. Shown in details so
+     * users can tell background residents (battery/resource cost) from inert entries.
+     */
+    enum class RuntimeKind(val label: String) {
+        RESIDENT("后台长驻 · 耗电耗资源"),
+        PERIODIC("定时唤醒"),
+        INERT("不自动运行 · 不占资源"),
+        UNKNOWN("运行行为未实测"),
+    }
+
+    fun runtimeKind(entry: PackageEntry): RuntimeKind {
+        val id = (entry.packageName + " " + entry.displayName).lowercase()
+        val resident = listOf(
+            "analytics", "telemetry", "onetrack", "track", "push", "daemon", "xmsf",
+            "finddevice", "findphone", "location", "statistics", "statistical", "trancare",
+            "hamal", "odm", "logsystem", "userexperience", "bugtogo", "xlog", "deviceid",
+            "ads", "adservice", "systemad", "metis", "habit", "diagnostic", "misight",
+            "catchlog", "bugreport", "logkit", "crashbox", "onetrace", "regservice",
+            "registration", "systemhelper", "dmreg", "devicereg",
+            "micloudsync", "securitycenter", "safecenter", "powerkeeper", "joyose",
+            "abe", "pem", "sps", "pushservice", "pushagent", "hiview", "chr", "bd",
+            "gamewatch", "xradio", "microintelligence", "coolreaper", "update.dmp",
+            "motmetrics", "modemstats", "wifimetrics", "paramupdater", "lifetimedata",
+            "owlsystem", "behaviordetection", "zdmdaemon", "aliveupdate", "heartyservice",
+        )
+        val periodic = listOf(
+            "ota", "update", "upgrade", "magazine", "pictorial", "weather", "backup",
+            "appstore", "appmarket", ".market", "store", "feedback", "tips", "discovery",
+            "recommend", "aireco", "ugd", "contentcatcher", "personalassistant",
+            "assistantscreen", "hiboard", "intelligent", "search", "quicksearch",
+            "hybrid", "fastapp", "quickapp",
+            "notification", "questionnaire", "nps", "survey", "smartfeed", "brapps", "sync", "cloud", "emag", "fashiongallery",
+            "appupdate", "appupgrader", "plat.appupdate",
+        )
+        val inert = listOf(
+            "browser", "music", "video", "reader", "calculator", "compass", "gallery",
+            "photos", "camera", "theme", "wallpaper", "karaoke", "remotecontroller",
+            "filemanager", "filebrowser", "notebook", "notes", "calendar", "clock",
+            "deskclock", "email", "input", "keyboard", "sogou", "baidu.input",
+            "demo", "tour", "manual", "guide", "setupwizard", "hiddenmenu", "test",
+            "engineermode", "factory", "aging", "bsptest", "radioinfo", "legalinfo",
+            "website", "space", "ewarranty", "repaircard", "childmode", "childrenspace",
+            "brickmode", "zen", "focus", "misound", "gamecenter", "games", "minigame", "health", "sport", "translator", "dictionary",
+            "fmradio", "radio", "compass", "scanner", "ocr", "omoji", "avatar",
+            "sticker", "photoframe", "widget", "sidebar", "smartsidebar", "touchassistant",
+            "yellowpage", "wallet", "payment", "pay", "membership", "member", "bbs",
+            "forum", "community", "wezone", "mall", "shop", "coolmart",
+        )
+        return when {
+            resident.any(id::contains) -> RuntimeKind.RESIDENT
+            periodic.any(id::contains) -> RuntimeKind.PERIODIC
+            inert.any(id::contains) -> RuntimeKind.INERT
+            else -> RuntimeKind.UNKNOWN
+        }
+    }
+
+    fun runtimeBehavior(entry: PackageEntry): String =
+        runtimeKind(entry).label + "（按组件类型判断，未逐项实测）"
+
     private fun detectVendor(): Vendor {
         val id = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
         return when {
@@ -173,8 +243,13 @@ internal object PackageDirectory {
             "huawei" in id -> Vendor.HUAWEI
             "samsung" in id -> Vendor.SAMSUNG
             "meizu" in id -> Vendor.MEIZU
-            listOf("nubia", "redmagic", "zte").any(id::contains) -> Vendor.NUBIA
+            listOf("nubia", "redmagic").any(id::contains) -> Vendor.NUBIA
             listOf("lenovo", "legion").any(id::contains) -> Vendor.LENOVO
+            listOf("motorola", "moto").any(id::contains) -> Vendor.MOTOROLA
+            listOf("transsion", "itel", "infinix", "tecno").any(id::contains) -> Vendor.TRANSSION
+            listOf("coolpad", "yulong").any(id::contains) -> Vendor.COOLPAD
+            "blackshark" in id -> Vendor.BLACKSHARK
+            "zte" in id -> Vendor.ZTE
             else -> Vendor.XIAOMI
         }
     }

@@ -5,6 +5,8 @@ package com.eynnzerr.telemetrycleaner.ui.packages
 import android.text.Annotation
 import android.text.Spanned
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -370,6 +372,139 @@ internal fun PackageDirectoryQqGroup(onOpenQqGroup: () -> Unit, onCopyQqGroup: (
                 Button(onClick = onOpenQqGroup) { Text(stringResource(R.string.qq_group_open)) }
                 TextButton(onClick = onCopyQqGroup) { Text(stringResource(R.string.qq_group_copy)) }
             }
+        }
+    }
+}
+
+/**
+ * Local error log card matching the approved mockup: recent records list,
+ * report explanation, big report button, copy/clear. Reporting is consent-first
+ * and opens the user's own mail app; nothing is sent automatically.
+ */
+@Composable
+internal fun PackageDirectoryErrorLog(onSendErrorLog: (String) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val store = com.eynnzerr.telemetrycleaner.data.preferences.ErrorLogStore
+    var entries by remember { mutableStateOf(store.entries(context)) }
+    var showConsent by remember { mutableStateOf(false) }
+    if (showConsent) {
+        AlertDialog(
+            onDismissRequest = { showConsent = false },
+            title = { Text("上报错误日志？") },
+            text = {
+                Text(
+                    "只上报：错误记录、厂商型号、系统版本、App版本。" +
+                        "不含账号、手机号、IMEI、位置。" +
+                        "点同意后打开你的邮箱，你审阅确认后再发送，不自动上报。取消则什么都不发。",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showConsent = false
+                    onSendErrorLog(store.read(context))
+                }) { Text("同意，去发送") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConsent = false }) { Text("取消") }
+            },
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = segmentedContainerColor(),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text("最近错误记录（${entries.size}条）", style = MaterialTheme.typography.titleMediumEmphasized)
+                if (entries.isEmpty()) {
+                    Text(
+                        "暂无错误记录。操作失败会自动记在这里（仅存本机，最近200条）。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                entries.take(5).forEach { entry ->
+                    val lines = entry.lines()
+                    val operation = lines.firstOrNull { it.startsWith("操作：") }?.removePrefix("操作：").orEmpty()
+                    val pkg = lines.firstOrNull { it.startsWith("包名：") }?.removePrefix("包名：").orEmpty()
+                    val time = lines.firstOrNull { it.startsWith("时间：") }?.removePrefix("时间：")?.drop(5).orEmpty()
+                    val error = lines.dropWhile { !it.startsWith("错误：") }.joinToString(" ")
+                        .removePrefix("错误：").take(60)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(
+                            Modifier.padding(top = 6.dp).size(10.dp)
+                                .background(androidx.compose.ui.graphics.Color(0xFFE53935), RoundedCornerShape(50)),
+                        )
+                        Column {
+                            Text(
+                                "$operation $pkg".trim(),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            )
+                            Text(
+                                "$time · $error",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            color = segmentedContainerColor(),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("上报错误日志", style = MaterialTheme.typography.titleMediumEmphasized)
+                Text(
+                    "只上报：错误记录、厂商型号、系统版本、App版本。\n" +
+                        "不含账号、手机号、IMEI、位置。\n" +
+                        "点上报后打开你的邮箱，你审阅确认后再发送，不自动上报。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Button(
+            onClick = { entries = store.entries(context); showConsent = true },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp),
+        ) { Text("上报错误日志", style = MaterialTheme.typography.titleMedium) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                        as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(
+                        android.content.ClipData.newPlainText("error log", store.read(context)),
+                    )
+                    android.widget.Toast.makeText(context, "日志已复制", android.widget.Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(16.dp),
+            ) { Text("复制日志") }
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    store.clear(context)
+                    entries = emptyList()
+                    android.widget.Toast.makeText(context, "日志已清空", android.widget.Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.error,
+                ),
+            ) { Text("清空日志") }
         }
     }
 }

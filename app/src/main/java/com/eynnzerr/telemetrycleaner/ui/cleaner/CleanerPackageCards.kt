@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -39,6 +42,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -95,6 +99,62 @@ internal fun CarrierSectionHeading(state: CleanerState, onIntent: (CleanerIntent
         ) {
             Text(stringResource(if (allSelected) R.string.deselect_all else R.string.select_all))
         }
+    }
+}
+
+
+/** Runtime-behaviour pill matching the approved mockup: red resident, amber periodic, grey inert. */
+@Composable
+internal fun RuntimeBadge(entry: com.eynnzerr.telemetrycleaner.data.PackageEntry) {
+    val kind = PackageDirectory.runtimeKind(entry)
+    val (bg, fg, dot) = when (kind) {
+        PackageDirectory.RuntimeKind.RESIDENT -> Triple(Color(0xFFFDE8E8), Color(0xFFD32F2F), Color(0xFFE53935))
+        PackageDirectory.RuntimeKind.PERIODIC -> Triple(Color(0xFFFFF3E0), Color(0xFFEF6C00), Color(0xFFFF9800))
+        PackageDirectory.RuntimeKind.INERT -> Triple(Color(0xFFECEFF1), Color(0xFF607D8B), Color(0xFF90A4AE))
+        PackageDirectory.RuntimeKind.UNKNOWN -> Triple(Color(0xFFF3E5F5), Color(0xFF7B1FA2), Color(0xFFAB47BC))
+    }
+    Surface(shape = RoundedCornerShape(50), color = bg) {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(8.dp).background(dot, CircleShape))
+            Text(kind.label, style = MaterialTheme.typography.labelMedium, color = fg, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** Legend for the runtime badges, shown under the section heading. */
+@Composable
+internal fun RuntimeLegend() {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        listOf(
+            "后台长驻" to Color(0xFFE53935),
+            "定时唤醒" to Color(0xFFFF9800),
+            "不自动运行" to Color(0xFF90A4AE),
+        ).forEach { (label, dot) ->
+            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Row(
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(8.dp).background(dot, CircleShape))
+                    Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Text(
+            "按组件类型判断，未逐项实测",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically),
+        )
     }
 }
 
@@ -331,6 +391,16 @@ private fun ComponentRow(
                 onCheckedChange = { onIntent(CleanerIntent.TogglePackage(packageName)) },
                 modifier = Modifier.semantics { contentDescription = selectionLabel },
             )
+            Box(
+                Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    result.entry.displayName.take(1),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
             Column(
                 Modifier.weight(1f).padding(top = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -351,6 +421,7 @@ private fun ComponentRow(
                 if (result.entry.displayName != packageName) {
                     PackageNameText(packageName)
                 }
+                RuntimeBadge(result.entry)
                 if (statusItems.isNotEmpty()) {
                     FlowRow(
                         modifier = Modifier.padding(top = 2.dp),

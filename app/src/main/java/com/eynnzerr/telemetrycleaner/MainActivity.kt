@@ -270,6 +270,12 @@ class MainActivity : ComponentActivity() {
                                 onRemoveCustomPackage = directoryViewModel::removeCustomPackage,
                                 onOpenFeedback = { sendFeedbackEmail() },
                                 onReportSystemApps = { reportSystemApps() },
+                                onSendErrorLog = { log ->
+                                    openMailComposer(
+                                        "国产遥测卸载器错误日志上报",
+                                        "以下为我自愿上报的错误日志（已审阅）：\n\n" + log.ifBlank { "（暂无错误日志）" },
+                                    )
+                                },
                                 onOpenQqGroup = { openQqGroup() },
                                 onCopyQqGroup = { copyQqGroup() },
                                 onBack = goBack,
@@ -354,6 +360,17 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val systemApps = withContext(Dispatchers.IO) { collectSystemApps() }
             if (systemApps.isEmpty()) {
+                val shizukuState = runCatching {
+                    when {
+                        !rikka.shizuku.Shizuku.pingBinder() -> "Shizuku未运行"
+                        rikka.shizuku.Shizuku.checkSelfPermission() !=
+                            android.content.pm.PackageManager.PERMISSION_GRANTED -> "Shizuku未授权"
+                        else -> "Shizuku已授权但枚举为空"
+                    }
+                }.getOrDefault("Shizuku状态未知")
+                com.eynnzerr.telemetrycleaner.data.preferences.ErrorLogStore.append(
+                    this@MainActivity, "上报清单读取", "-", "系统应用数量为0，$shizukuState",
+                )
                 Toast.makeText(this@MainActivity, R.string.report_system_apps_empty, Toast.LENGTH_LONG).show()
                 return@launch
             }
