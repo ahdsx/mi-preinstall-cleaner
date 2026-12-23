@@ -24,6 +24,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.Carrier
 import com.eynnzerr.telemetrycleaner.data.DhizukuStatus
+import com.eynnzerr.telemetrycleaner.data.MeasuredUsage
 import com.eynnzerr.telemetrycleaner.data.PackageAction
+import com.eynnzerr.telemetrycleaner.data.packagemanager.BatteryUsageReader
 import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PackageFamily
 import com.eynnzerr.telemetrycleaner.data.Vendor
@@ -50,7 +56,9 @@ import com.eynnzerr.telemetrycleaner.feature.cleaner.CleanerState
 import com.eynnzerr.telemetrycleaner.ui.components.CleanerModalSheet
 import com.eynnzerr.telemetrycleaner.ui.components.SegmentedListDefaults
 import com.eynnzerr.telemetrycleaner.ui.components.label
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Displays the cleaner's immutable state with Material 3 Expressive cards, segmented lists, and floating bars. */
 @Composable
@@ -69,6 +77,18 @@ fun CleanerScreen(
     onOpenSupport: () -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // Measured on-device battery usage (since last charge), loaded once Shizuku is ready.
+    // Stays local; failure simply leaves the type-based runtime badges.
+    val context = LocalContext.current
+    var measuredUsage by remember { mutableStateOf<Map<String, MeasuredUsage>>(emptyMap()) }
+    val shizukuReady = state.connection.backend == PrivilegeBackend.SHIZUKU &&
+        state.connection.status == PrivilegeStatus.READY
+    LaunchedEffect(shizukuReady) {
+        if (shizukuReady && measuredUsage.isEmpty()) {
+            val result = withContext(Dispatchers.IO) { BatteryUsageReader.read(context) }
+            if (result is BatteryUsageReader.Result.Loaded) measuredUsage = result.usage
+        }
+    }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val hasSelectionActions = PackageAction.entries.any { state.targetsFor(it).isNotEmpty() }
@@ -193,6 +213,7 @@ fun CleanerScreen(
                                     onIntent = onIntent,
                                     issues = pair.second,
                                     watermark = carrier,
+                                    measuredUsage = measuredUsage,
                                 )
                             }
                         }
@@ -244,6 +265,7 @@ fun CleanerScreen(
                                     state = state,
                                     onIntent = onIntent,
                                     issues = issues,
+                                    measuredUsage = measuredUsage,
                                 )
                             }
                         }
@@ -269,6 +291,7 @@ fun CleanerScreen(
                                 count = custom.size,
                                 onIntent = onIntent,
                                 onRemove = onRemoveCustomPackage,
+                                measuredUsage = measuredUsage,
                             )
                         }
                     }

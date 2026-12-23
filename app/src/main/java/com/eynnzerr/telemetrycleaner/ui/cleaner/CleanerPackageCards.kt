@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.eynnzerr.telemetrycleaner.R
 import com.eynnzerr.telemetrycleaner.data.Carrier
 import com.eynnzerr.telemetrycleaner.data.DetectedPackage
+import com.eynnzerr.telemetrycleaner.data.MeasuredUsage
 import com.eynnzerr.telemetrycleaner.data.PackageAction
 import com.eynnzerr.telemetrycleaner.data.PackageDirectory
 import com.eynnzerr.telemetrycleaner.data.PackageState
@@ -150,7 +151,7 @@ internal fun RuntimeLegend() {
             }
         }
         Text(
-            "按组件类型判断，未逐项实测",
+            "标注按组件类型判断；实测为系统估算（自上次充电），无数据表示未运行或系统未统计",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterVertically),
@@ -201,6 +202,7 @@ internal fun PackageCard(
     @StringRes statusLabel: Int? = null,
     issues: List<DetectedPackage> = emptyList(),
     watermark: Carrier? = null,
+    measuredUsage: Map<String, MeasuredUsage> = emptyMap(),
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -237,7 +239,7 @@ internal fun PackageCard(
                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                         )
                     }
-                    ComponentRow(result, snapshot, state, onIntent)
+                    ComponentRow(result, snapshot, state, onIntent, measuredUsage = measuredUsage[result.entry.packageName])
                 }
             }
         }
@@ -309,6 +311,7 @@ internal fun CustomPackageSegmentedCard(
     count: Int,
     onIntent: (CleanerIntent) -> Unit,
     onRemove: (String) -> Unit,
+    measuredUsage: Map<String, MeasuredUsage> = emptyMap(),
 ) {
     val name = result.entry.packageName
     val selected = name in state.selectedPackageNames
@@ -343,6 +346,7 @@ internal fun CustomPackageSegmentedCard(
                 state = state,
                 onIntent = onIntent,
                 typeBadge = typeBadge,
+                measuredUsage = measuredUsage[name],
             )
         }
         DropdownMenu(expanded = menuOpen.value, onDismissRequest = { menuOpen.value = false }) {
@@ -361,6 +365,7 @@ private fun ComponentRow(
     state: CleanerState,
     onIntent: (CleanerIntent) -> Unit,
     typeBadge: Pair<Int, StatusTone>? = null,
+    measuredUsage: MeasuredUsage? = null,
 ) {
     val packageName = result.entry.packageName
     val selectedSpaces = snapshot.users.filter { it.id in state.selectedUserIds }
@@ -422,9 +427,16 @@ private fun ComponentRow(
                     PackageNameText(packageName)
                 }
                 RuntimeBadge(result.entry)
-                if (statusItems.isNotEmpty()) {
+                measuredUsage?.takeIf { it.hasData }?.let { usage -> MeasuredUsageLine(usage) }
+                // Status badges and action buttons share one row (user request 2026-12-23):
+                // badges take the remaining width and wrap, buttons stay fully visible.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     FlowRow(
-                        modifier = Modifier.padding(top = 2.dp),
+                        modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -432,34 +444,30 @@ private fun ComponentRow(
                             StatusBadge(text = label, tone = tone)
                         }
                     }
-                }
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(
-                onClick = { onIntent(CleanerIntent.OpenDetails(packageName)) },
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Text(stringResource(R.string.view_details))
-            }
-            listOf(PackageAction.RESTORE to R.string.restore, PackageAction.UNINSTALL to R.string.uninstall)
-                .filter { (action, _) -> action == PackageAction.RESTORE || packageName !in PackageDirectory.dangerous }
-                .forEach { (action, label) ->
-                    key(action) {
-                        if (state.targetsFor(action, result).isNotEmpty()) {
-                            FilledTonalButton(
-                                onClick = { onIntent(CleanerIntent.RequestAction(action, packageName)) },
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
-                                Text(stringResource(label))
+                    TextButton(
+                        onClick = { onIntent(CleanerIntent.OpenDetails(packageName)) },
+                        shapes = ButtonDefaults.shapes(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Text(stringResource(R.string.view_details), maxLines = 1)
+                    }
+                    listOf(PackageAction.RESTORE to R.string.restore, PackageAction.UNINSTALL to R.string.uninstall)
+                        .filter { (action, _) -> action == PackageAction.RESTORE || packageName !in PackageDirectory.dangerous }
+                        .forEach { (action, label) ->
+                            key(action) {
+                                if (state.targetsFor(action, result).isNotEmpty()) {
+                                    FilledTonalButton(
+                                        onClick = { onIntent(CleanerIntent.RequestAction(action, packageName)) },
+                                        shapes = ButtonDefaults.shapes(),
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                    ) {
+                                        Text(stringResource(label), maxLines = 1)
+                                    }
+                                }
                             }
                         }
-                    }
                 }
+            }
         }
     }
 }
@@ -476,4 +484,30 @@ internal fun PackageState?.statusTone(): StatusTone = when (this) {
 internal fun DetectedPackage.hasUnresolvedStatus(userId: Int): Boolean {
     val state = users[userId]
     return state == null || state == PackageState.UNKNOWN
+}
+
+/** On-device measured usage line (system estimate since last charge), shown under the runtime badge. */
+@Composable
+internal fun MeasuredUsageLine(usage: MeasuredUsage) {
+    val parts = buildList {
+        usage.milliAmpHours?.takeIf { it > 0.0 }?.let { mah ->
+            add(if (mah < 0.1) "耗电约<0.1mAh" else "耗电约${"%.1f".format(mah).removeSuffix(".0")}mAh")
+        }
+        usage.cpuMillis?.takeIf { it > 0 }?.let { add("CPU ${formatDuration(it)}") }
+        usage.wakeLockMillis?.takeIf { it > 0 }?.let { add("唤醒锁 ${formatDuration(it)}") }
+    }
+    if (parts.isEmpty()) return
+    Text(
+        text = "本机实测：" + parts.joinToString(" · "),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+private fun formatDuration(millis: Long): String = when {
+    millis >= 3_600_000 -> "${millis / 3_600_000}小时${(millis % 3_600_000) / 60_000}分钟"
+    millis >= 60_000 -> "${millis / 60_000}分钟"
+    millis >= 1_000 -> "${millis / 1_000}秒"
+    else -> "${millis}毫秒"
 }
