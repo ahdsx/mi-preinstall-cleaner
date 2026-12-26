@@ -1,7 +1,7 @@
 {
-  "id": "",
-  "title": "",
-  "body": "",
-  "date": "",
-  "enabled": false
+  "id": "test-20261227-0013",
+  "title": "弹窗测试",
+  "body": "应用内弹窗正常",
+  "date": "2026-12-27",
+  "enabled": true
 }
