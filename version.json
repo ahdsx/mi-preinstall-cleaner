@@ -1,12 +1,12 @@
 {
-  "versionCode": 45,
-  "versionName": "3.6.4",
+  "versionCode": 46,
+  "versionName": "3.6.5",
   "message": "新版本已发布，清单和协议已更新。旧版本继续使用可能出现误判，请更新到最新版后使用。",
   "apkUrls": [
-    "https://gh-proxy.com/https://github.com/ahdsx/mi-preinstall-cleaner/releases/download/v3.6.4/mi-preinstall-cleaner-v3.6.4.apk",
-    "https://ghfast.top/https://github.com/ahdsx/mi-preinstall-cleaner/releases/download/v3.6.4/mi-preinstall-cleaner-v3.6.4.apk",
-    "https://github.com/ahdsx/mi-preinstall-cleaner/releases/download/v3.6.4/mi-preinstall-cleaner-v3.6.4.apk"
+    "https://gh-proxy.com/https://github.com/ahdsx/mi-preinstall-cleaner/releases/download/v3.6.5/mi-preinstall-cleaner-v3.6.5.apk",
+    "https://ghfast.top/https://github.com/ahdsx/mi-preinstall-cleaner/releases/download/v3.6.5/mi-preinstall-cleaner-v3.6.5.apk",
+    "https://github.com/ahdsx/mi-preinstall-cleaner/releases/download/v3.6.5/mi-preinstall-cleaner-v3.6.5.apk"
   ],
-  "apkSha256": "644db31ee0412c43968f6f7d4d94a77e05fedac237a84b22fd85786fda9796e7",
-  "apkSize": 27593634
+  "apkSha256": "904864b3b7a41ae6dd151311cd5919b7f17d6035c43110a7e744a4a352e968d2",
+  "apkSize": 27618210
 }
