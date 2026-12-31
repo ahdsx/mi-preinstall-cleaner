@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updated": "2027-01-01",
   "note": "远程清单修正：只升风险等级，不降。改此文件即可修复小问题，无需发新包（v3.6.5 起生效）。2026-12-29 固件逐项对比后升危险项。",
   "entries": [
@@ -22,7 +22,6 @@
     {"package": "com.zte.zdmdaemon.install", "family": "DANGER", "vendor": "NUBIA", "name": "ZDM 更新安装组件", "purpose": "干啥的：系统更新安装组件，含更新包安装与恢复重启权限，无联网（固件原包核实），不是日志收集。收集：无上报证据。卸了影响：系统更新安装可能失效。别卸。（未真机验证）"},
     {"package": "com.zte.zbackup.platservice", "family": "DANGER", "vendor": "NUBIA", "name": "备份平台核心服务", "purpose": "干啥的：备份平台核心服务，系统身份、77 权限，含装删包/恢复出厂等高权限（固件原包核实）。收集：未披露。卸了影响：系统备份可能失效。别卸。（未真机验证）"},
     {"package": "com.zte.mifavor.launcher", "family": "DANGER", "vendor": "NUBIA", "name": "系统桌面", "purpose": "干啥的：自带桌面启动器，83 权限（固件原包核实）。收集：未披露。卸了影响：无备用桌面时桌面无法显示。别卸。（未真机验证）"},
-    {"package": "com.zte.emode", "family": "OPTIONAL", "vendor": "NUBIA", "name": "工程模式", "purpose": "干啥的：工程/工厂测试入口，系统身份、开机自启、含重启/关机/特权电话状态权限（固件原包核实）。收集：未披露。卸了影响：失去售后/工程测试入口。按需卸，先冻结观察。（未真机验证）"},
-    {"family": "OPTIONAL", "name": "Breeno 速览（负一屏）", "package": "com.coloros.assistantscreen", "purpose": "干啥的：桌面负一屏资讯/卡片。收集：资讯点击与推广数据，具体字段未披露。卸了影响：负一屏消失，桌面卡片反而直达、第三方卡片可正常新增，原被速览覆盖的系统卡片暴露出来，未破坏系统（realme用户实测反馈）。", "vendor": "OPPO"}
+    {"package": "com.zte.emode", "family": "OPTIONAL", "vendor": "NUBIA", "name": "工程模式", "purpose": "干啥的：工程/工厂测试入口，系统身份、开机自启、含重启/关机/特权电话状态权限（固件原包核实）。收集：未披露。卸了影响：失去售后/工程测试入口。按需卸，先冻结观察。（未真机验证）"}
   ]
 }
