@@ -1,147 +1,28 @@
 {
-  "version": 2,
-  "updated": "2026-12-29",
+  "version": 3,
+  "updated": "2027-01-01",
   "note": "远程清单修正：只升风险等级，不降。改此文件即可修复小问题，无需发新包（v3.6.5 起生效）。2026-12-29 固件逐项对比后升危险项。",
   "entries": [
-    {
-      "family": "DANGER",
-      "name": "GPU 驱动更新组件",
-      "package": "com.xiaomi.ugd",
-      "purpose": "干啥的：骁龙 Adreno 可更新图形驱动包，系统属性 ro.gfx.driver.0 指向它，不是遥测。收集：未披露，无上报证据。卸了影响：图形/游戏性能可能异常，带独显芯片机型独显间歇失效（用户反馈实测），解冻恢复。别卸。",
-      "vendor": "XIAOMI"
-    },
-    {
-      "family": "OPTIONAL",
-      "name": "智能助理（负一屏+小部件选择器）",
-      "package": "com.miui.personalassistant",
-      "purpose": "干啥的：负一屏主程序，聚合新闻流和广告卡片，同时是桌面小部件选择/编辑器。收集：未披露；广告/埋点域名线索。卸了影响：负一屏没了，桌面添加小部件会闪退、无法添加小部件（用户反馈实测，澎湃3.0/4.0）；常用小部件就别卸，建议先冻结观察，卸了可在本 App 恢复。",
-      "vendor": "XIAOMI"
-    },
-    {
-      "package": "com.miui.daemon",
-      "family": "OPTIONAL",
-      "vendor": "XIAOMI",
-      "name": "MIUI Daemon（性能/推送/救援）",
-      "purpose": "干啥的：常驻系统服务，含性能调度、碎屏救援、小米推送与 MQS 日志上传（固件原包核实）。收集：含日志上传，具体字段未披露。卸了影响：性能调度/推送/救援可能受影响，不是无影响。按需卸（慎），先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.miui.audiomonitor",
-      "family": "OPTIONAL",
-      "vendor": "XIAOMI",
-      "name": "音频监控（VoIP录音/分布式音频）",
-      "purpose": "干啥的：VoIP 通话录音与分布式/连续性音频（固件原包核实）。收集：未披露。卸了影响：失去 VoIP 录音与跨设备音频。按需卸，先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.miui.contentcatcher",
-      "family": "OPTIONAL",
-      "vendor": "XIAOMI",
-      "name": "内容抓取（自动填充/凭据）",
-      "purpose": "干啥的：传送门外还含自动填充、密码/FIDO 凭据管理与连续性认证（固件原包核实）。收集：未披露。卸了影响：自动填充/凭据管理可能失效。按需卸，先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.xiaomi.mtb",
-      "family": "OPTIONAL",
-      "vendor": "XIAOMI",
-      "name": "鲁班（MTB 基带调试/弱信号预测）",
-      "purpose": "干啥的：ModemTestBox 基带/射频调试，含弱信号预测与云端配置同步，联网域名 jupiter/kumiho（固件原包核实）。收集：未披露，不能断言传什么。卸了影响：弱信号预测/云端 modem 配置可能受影响。按需卸（慎），先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.oplus.metis",
-      "family": "OPTIONAL",
-      "vendor": "OPPO",
-      "name": "Metis 智慧决策服务",
-      "purpose": "干啥的：智慧决策服务，45 权限，含后台定位/通话记录/日历/使用统计与数据上传、广告域名（固件原包核实）。收集：行为/位置等，具体字段未披露。卸了影响：智慧决策相关功能可能受影响，无可见损失未证实。按需卸，先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.heytap.quicksearchbox",
-      "family": "OPTIONAL",
-      "vendor": "OPPO",
-      "name": "全局搜索",
-      "purpose": "干啥的：下拉全局搜索带资讯/应用推广，72 权限读短信/通讯录/日历/使用统计，含广告域名（固件原包核实）。收集：搜索词与推荐点击等，具体字段未披露。卸了影响：基础搜索依赖未证实，可能弱化/消失。按需卸，先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.heytap.pictorial",
-      "family": "OPTIONAL",
-      "vendor": "OPPO",
-      "name": "乐划锁屏",
-      "purpose": "干啥的：锁屏画报/资讯广告轮播，54 权限/208 组件，含账号/安装/保活与广告域名（固件原包核实）。收集：锁屏资讯点击与广告数据，具体字段未披露。卸了影响：锁屏换壁纸/资讯停，其他锁屏功能可能受影响。按需卸（慎），先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.oplus.logkit",
-      "family": "OPTIONAL",
-      "vendor": "OPPO",
-      "name": "反馈日志工具",
-      "purpose": "干啥的：日志服务与 bug 反馈工具，系统身份、含重启权限（固件原包核实）。收集：反馈时抓日志上报。卸了影响：失去官方反馈抓日志入口。按需卸，先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.oplus.healthservice",
-      "family": "DANGER",
-      "vendor": "OPPO",
-      "name": "健康数据平台",
-      "purpose": "干啥的：运动健康数据平台，常驻系统服务，含步数/健康数据（固件原包核实）。收集：健康/运动数据（使用穿戴时）。卸了影响：运动健康/穿戴同步可能失效。别卸（慎）。（未真机验证）"
-    },
-    {
-      "package": "com.heytap.openid",
-      "family": "DANGER",
-      "vendor": "OPPO",
-      "name": "OpenID（KMS/标识服务）",
-      "purpose": "干啥的：不只是广告标识，与 KMS 密钥/StdID 标识服务关联（固件原包核实）。收集：标识相关数据，具体字段未披露。卸了影响：云盘等依赖标识服务的功能可能异常。别卸（慎）。（未真机验证）"
-    },
-    {
-      "package": "com.vivo.gamecube",
-      "family": "DANGER",
-      "vendor": "VIVO",
-      "name": "游戏魔盒",
-      "purpose": "干啥的：游戏模式侧边栏与游戏设置执行体，系统身份、72/79 权限、含采集服务（原包核实）。收集：有采集服务与上报域名，具体字段未披露。卸了影响：游戏侧边栏/帧率震感等设置失效，系统耦合深。别卸（慎）。（未真机验证）"
-    },
-    {
-      "package": "com.vivo.gamewatch",
-      "family": "OPTIONAL",
-      "vendor": "VIVO",
-      "name": "GameWatch 游戏观察",
-      "purpose": "干啥的：游戏相关后台组件，与游戏魔盒同在系统分区。收集：游戏使用记录（推断，未解析原包）。卸了影响：无已知日常影响证据不足，与游戏魔盒同进退。按需卸，先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.vivo.cardstore",
-      "family": "OPTIONAL",
-      "vendor": "VIVO",
-      "name": "卡片中心",
-      "purpose": "干啥的：卡片小部件数据与下载后台，无界面，含装/删应用权限（原包核实）。收集：未披露。卸了影响：卡片小部件可能失效，能装删包的后台不要轻卸。按需卸（慎），先冻结观察。（未真机验证）"
-    },
-    {
-      "package": "com.zte.zdmdaemon",
-      "family": "DANGER",
-      "vendor": "NUBIA",
-      "name": "ZDM 系统更新守护",
-      "purpose": "干啥的：系统更新/恢复守护，系统身份，含恢复/重启/特权电话状态权限，无联网（固件原包核实），不是日志收集。收集：无上报证据。卸了影响：系统更新/恢复可能失效。别卸。（未真机验证）"
-    },
-    {
-      "package": "com.zte.zdmdaemon.install",
-      "family": "DANGER",
-      "vendor": "NUBIA",
-      "name": "ZDM 更新安装组件",
-      "purpose": "干啥的：系统更新安装组件，含更新包安装与恢复重启权限，无联网（固件原包核实），不是日志收集。收集：无上报证据。卸了影响：系统更新安装可能失效。别卸。（未真机验证）"
-    },
-    {
-      "package": "com.zte.zbackup.platservice",
-      "family": "DANGER",
-      "vendor": "NUBIA",
-      "name": "备份平台核心服务",
-      "purpose": "干啥的：备份平台核心服务，系统身份、77 权限，含装删包/恢复出厂等高权限（固件原包核实）。收集：未披露。卸了影响：系统备份可能失效。别卸。（未真机验证）"
-    },
-    {
-      "package": "com.zte.mifavor.launcher",
-      "family": "DANGER",
-      "vendor": "NUBIA",
-      "name": "系统桌面",
-      "purpose": "干啥的：自带桌面启动器，83 权限（固件原包核实）。收集：未披露。卸了影响：无备用桌面时桌面无法显示。别卸。（未真机验证）"
-    },
-    {
-      "package": "com.zte.emode",
-      "family": "OPTIONAL",
-      "vendor": "NUBIA",
-      "name": "工程模式",
-      "purpose": "干啥的：工程/工厂测试入口，系统身份、开机自启、含重启/关机/特权电话状态权限（固件原包核实）。收集：未披露。卸了影响：失去售后/工程测试入口。按需卸，先冻结观察。（未真机验证）"
-    }
+    {"family": "DANGER", "name": "GPU 驱动更新组件", "package": "com.xiaomi.ugd", "purpose": "干啥的：骁龙 Adreno 可更新图形驱动包，系统属性 ro.gfx.driver.0 指向它，不是遥测。收集：未披露，无上报证据。卸了影响：图形/游戏性能可能异常，带独显芯片机型独显间歇失效（用户反馈实测），解冻恢复。别卸。", "vendor": "XIAOMI"},
+    {"family": "OPTIONAL", "name": "智能助理（负一屏+小部件选择器）", "package": "com.miui.personalassistant", "purpose": "干啥的：负一屏主程序，聚合新闻流和广告卡片，同时是桌面小部件选择/编辑器。收集：未披露；广告/埋点域名线索。卸了影响：负一屏没了，桌面添加小部件会闪退、无法添加小部件（用户反馈实测，澎湃3.0/4.0）；常用小部件就别卸，建议先冻结观察，卸了可在本 App 恢复。", "vendor": "XIAOMI"},
+    {"package": "com.miui.daemon", "family": "OPTIONAL", "vendor": "XIAOMI", "name": "MIUI Daemon（性能/推送/救援）", "purpose": "干啥的：常驻系统服务，含性能调度、碎屏救援、小米推送与 MQS 日志上传（固件原包核实）。收集：含日志上传，具体字段未披露。卸了影响：性能调度/推送/救援可能受影响，不是无影响。按需卸（慎），先冻结观察。（未真机验证）"},
+    {"package": "com.miui.audiomonitor", "family": "OPTIONAL", "vendor": "XIAOMI", "name": "音频监控（VoIP录音/分布式音频）", "purpose": "干啥的：VoIP 通话录音与分布式/连续性音频（固件原包核实）。收集：未披露。卸了影响：失去 VoIP 录音与跨设备音频。按需卸，先冻结观察。（未真机验证）"},
+    {"package": "com.miui.contentcatcher", "family": "OPTIONAL", "vendor": "XIAOMI", "name": "内容抓取（自动填充/凭据）", "purpose": "干啥的：传送门外还含自动填充、密码/FIDO 凭据管理与连续性认证（固件原包核实）。收集：未披露。卸了影响：自动填充/凭据管理可能失效。按需卸，先冻结观察。（未真机验证）"},
+    {"package": "com.xiaomi.mtb", "family": "OPTIONAL", "vendor": "XIAOMI", "name": "鲁班（MTB 基带调试/弱信号预测）", "purpose": "干啥的：ModemTestBox 基带/射频调试，含弱信号预测与云端配置同步，联网域名 jupiter/kumiho（固件原包核实）。收集：未披露，不能断言传什么。卸了影响：弱信号预测/云端 modem 配置可能受影响。按需卸（慎），先冻结观察。（未真机验证）"},
+    {"package": "com.oplus.metis", "family": "OPTIONAL", "vendor": "OPPO", "name": "Metis 智慧决策服务", "purpose": "干啥的：智慧决策服务，45 权限，含后台定位/通话记录/日历/使用统计与数据上传、广告域名（固件原包核实）。收集：行为/位置等，具体字段未披露。卸了影响：智慧决策相关功能可能受影响，无可见损失未证实。按需卸，先冻结观察。（未真机验证）"},
+    {"package": "com.heytap.quicksearchbox", "family": "OPTIONAL", "vendor": "OPPO", "name": "全局搜索", "purpose": "干啥的：下拉全局搜索带资讯/应用推广，72 权限读短信/通讯录/日历/使用统计，含广告域名（固件原包核实）。收集：搜索词与推荐点击等，具体字段未披露。卸了影响：基础搜索依赖未证实，可能弱化/消失。按需卸，先冻结观察。（未真机验证）"},
+    {"package": "com.heytap.pictorial", "family": "OPTIONAL", "vendor": "OPPO", "name": "乐划锁屏", "purpose": "干啥的：锁屏画报/资讯广告轮播，54 权限/208 组件，含账号/安装/保活与广告域名（固件原包核实）。收集：锁屏资讯点击与广告数据，具体字段未披露。卸了影响：锁屏换壁纸/资讯停，其他锁屏功能可能受影响。按需卸（慎），先冻结观察。（未真机验证）"},
+    {"package": "com.oplus.logkit", "family": "OPTIONAL", "vendor": "OPPO", "name": "反馈日志工具", "purpose": "干啥的：日志服务与 bug 反馈工具，系统身份、含重启权限（固件原包核实）。收集：反馈时抓日志上报。卸了影响：失去官方反馈抓日志入口。按需卸，先冻结观察。（未真机验证）"},
+    {"package": "com.oplus.healthservice", "family": "DANGER", "vendor": "OPPO", "name": "健康数据平台", "purpose": "干啥的：运动健康数据平台，常驻系统服务，含步数/健康数据（固件原包核实）。收集：健康/运动数据（使用穿戴时）。卸了影响：运动健康/穿戴同步可能失效。别卸（慎）。（未真机验证）"},
+    {"package": "com.heytap.openid", "family": "DANGER", "vendor": "OPPO", "name": "OpenID（KMS/标识服务）", "purpose": "干啥的：不只是广告标识，与 KMS 密钥/StdID 标识服务关联（固件原包核实）。收集：标识相关数据，具体字段未披露。卸了影响：云盘等依赖标识服务的功能可能异常。别卸（慎）。（未真机验证）"},
+    {"package": "com.vivo.gamecube", "family": "DANGER", "vendor": "VIVO", "name": "游戏魔盒", "purpose": "干啥的：游戏模式侧边栏与游戏设置执行体，系统身份、72/79 权限、含采集服务（原包核实）。收集：有采集服务与上报域名，具体字段未披露。卸了影响：游戏侧边栏/帧率震感等设置失效，系统耦合深。别卸（慎）。（未真机验证）"},
+    {"package": "com.vivo.gamewatch", "family": "OPTIONAL", "vendor": "VIVO", "name": "GameWatch 游戏观察", "purpose": "干啥的：游戏相关后台组件，与游戏魔盒同在系统分区。收集：游戏使用记录（推断，未解析原包）。卸了影响：无已知日常影响证据不足，与游戏魔盒同进退。按需卸，先冻结观察。（未真机验证）"},
+    {"package": "com.vivo.cardstore", "family": "OPTIONAL", "vendor": "VIVO", "name": "卡片中心", "purpose": "干啥的：卡片小部件数据与下载后台，无界面，含装/删应用权限（原包核实）。收集：未披露。卸了影响：卡片小部件可能失效，能装删包的后台不要轻卸。按需卸（慎），先冻结观察。（未真机验证）"},
+    {"package": "com.zte.zdmdaemon", "family": "DANGER", "vendor": "NUBIA", "name": "ZDM 系统更新守护", "purpose": "干啥的：系统更新/恢复守护，系统身份，含恢复/重启/特权电话状态权限，无联网（固件原包核实），不是日志收集。收集：无上报证据。卸了影响：系统更新/恢复可能失效。别卸。（未真机验证）"},
+    {"package": "com.zte.zdmdaemon.install", "family": "DANGER", "vendor": "NUBIA", "name": "ZDM 更新安装组件", "purpose": "干啥的：系统更新安装组件，含更新包安装与恢复重启权限，无联网（固件原包核实），不是日志收集。收集：无上报证据。卸了影响：系统更新安装可能失效。别卸。（未真机验证）"},
+    {"package": "com.zte.zbackup.platservice", "family": "DANGER", "vendor": "NUBIA", "name": "备份平台核心服务", "purpose": "干啥的：备份平台核心服务，系统身份、77 权限，含装删包/恢复出厂等高权限（固件原包核实）。收集：未披露。卸了影响：系统备份可能失效。别卸。（未真机验证）"},
+    {"package": "com.zte.mifavor.launcher", "family": "DANGER", "vendor": "NUBIA", "name": "系统桌面", "purpose": "干啥的：自带桌面启动器，83 权限（固件原包核实）。收集：未披露。卸了影响：无备用桌面时桌面无法显示。别卸。（未真机验证）"},
+    {"package": "com.zte.emode", "family": "OPTIONAL", "vendor": "NUBIA", "name": "工程模式", "purpose": "干啥的：工程/工厂测试入口，系统身份、开机自启、含重启/关机/特权电话状态权限（固件原包核实）。收集：未披露。卸了影响：失去售后/工程测试入口。按需卸，先冻结观察。（未真机验证）"},
+    {"family": "OPTIONAL", "name": "Breeno 速览（负一屏）", "package": "com.coloros.assistantscreen", "purpose": "干啥的：桌面负一屏资讯/卡片。收集：资讯点击与推广数据，具体字段未披露。卸了影响：负一屏消失，桌面卡片反而直达、第三方卡片可正常新增，原被速览覆盖的系统卡片暴露出来，未破坏系统（realme用户实测反馈）。", "vendor": "OPPO"}
   ]
 }
